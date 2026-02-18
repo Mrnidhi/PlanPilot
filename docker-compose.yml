@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpass}
+      MYSQL_DATABASE: soc_orchestrator
+      MYSQL_USER: orchestrator
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-changeme}
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./orchestrator/src/main/resources/db/migration/V1__create_tables.sql:/docker-entrypoint-initdb.d/01_schema.sql
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  genai-wrapper:
+    build:
+      context: ./genai-wrappers
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      - LLM_BACKEND=template
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  mysql_data:

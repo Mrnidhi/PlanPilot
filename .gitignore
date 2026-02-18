@@ -1,0 +1,26 @@
+# java
+orchestrator/target/
+*.class
+*.jar
+*.war
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# IDE
+.vscode/
+.idea/
+*.iml
+*.swp
+
+# env
+.env
+*.env
+
+# OS
+.DS_Store
+
+# data
+mysql_data/
