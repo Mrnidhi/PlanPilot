@@ -1,0 +1,28 @@
+name: threat_hunt
+description: proactive threat hunting workflow
+
+tasks:
+  - id: scan_indicators
+    agent: ioc_enricher
+    timeout_ms: 15000
+    input:
+      indicator: "${trigger.hunt_target}"
+
+  - id: deep_correlate
+    agent: event_correlator
+    timeout_ms: 30000
+    depends_on: [scan_indicators]
+    input:
+      time_window: "7d"
+
+  - id: assess_risk
+    agent: triage
+    timeout_ms: 5000
+    depends_on: [deep_correlate]
+
+  - id: hunt_report
+    agent: report_generator
+    timeout_ms: 30000
+    depends_on: [assess_risk]
+    input:
+      template: "threat_hunt_report"

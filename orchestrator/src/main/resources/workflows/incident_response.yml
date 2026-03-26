@@ -1,0 +1,28 @@
+name: incident_response
+description: automated incident triage and reporting
+
+tasks:
+  - id: extract_iocs
+    agent: ioc_enricher
+    timeout_ms: 10000
+    input:
+      indicator: "${trigger.alert_ip}"
+
+  - id: correlate_events
+    agent: event_correlator
+    timeout_ms: 15000
+    depends_on: [extract_iocs]
+    input:
+      time_window: "24h"
+
+  - id: score_threat
+    agent: triage
+    timeout_ms: 5000
+    depends_on: [extract_iocs, correlate_events]
+
+  - id: generate_report
+    agent: report_generator
+    timeout_ms: 30000
+    depends_on: [score_threat]
+    input:
+      template: "incident_report"
